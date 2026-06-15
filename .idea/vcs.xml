@@ -2,5 +2,8 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/jenkins_home/caches/git-9ab3bcc9cfc49a746e91ae986dc35325" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/jenkins_home/workspace/go-security-pipeline" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/go-security-demo" vcs="Git" />
   </component>
 </project>

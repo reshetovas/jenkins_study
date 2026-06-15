@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: jenkins
+    restart: unless-stopped
+    user: root
+    ports:
+      - "8080:8080"    # UI Jenkins
+      - "50000:50000"  # порт для подключения агентов
+    volumes:
+      - ./jenkins_home:/var/jenkins_home              # данные Jenkins (конфиги, джобы, плагины)
+      - /var/run/docker.sock:/var/run/docker.sock     # даём Jenkins доступ к Docker на хосте
+      - ./projects:/home/projects
+    environment:
+      - JAVA_OPTS=-Duser.timezone=Europe/Moscow -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
