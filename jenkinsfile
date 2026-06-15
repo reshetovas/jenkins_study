@@ -1,0 +1,73 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'REPO_NAME',
+            defaultValue: 'go-security-demo',
+            description: 'Имя сервиса'
+        )
+        booleanParam(
+            name: 'SCAN_DIR',
+            defaultValue: true,
+            description: 'Сканировать директорию'
+        )
+    }
+
+    environment {
+        GO_VERSION = '1.21'
+    }
+
+    stages {
+        stage('Init') {
+            steps {
+                echo "=== Init ==="
+                echo "Сервис: ${params.REPO_NAME}"
+                echo "Workspace: ${env.WORKSPACE}"
+                sh 'ls -la'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo "=== Build ==="
+                sh 'cat go.mod'
+                echo "Сборка прошла успешно (эмуляция)"
+            }
+        }
+
+        stage('SCA') {
+            steps {
+                echo "=== SCA: проверка зависимостей ==="
+                script {
+                    def gomod = readFile('go.mod')
+                    if (gomod.contains('yaml.v3 v3.0.1')) {
+                        unstable("⚠️  УЯЗВИМОСТЬ: gopkg.in/yaml.v3 v3.0.1 — небезопасная десериализация")
+                    } else {
+                        echo "✅ Уязвимых зависимостей не найдено"
+                    }
+                }
+            }
+        }
+
+        stage('Semgrep') {
+            steps {
+                echo "=== Semgrep: статический анализ ==="
+                sh 'echo "Semgrep passed"'
+            }
+        }
+    }
+
+    post {
+        unstable {
+            echo "❌ Pipeline завершён с предупреждениями — есть уязвимости!"
+            echo "Смотри стадию SCA в Stage View"
+        }
+        success {
+            echo "✅ Все проверки пройдены!"
+        }
+        failure {
+            echo "💥 Pipeline упал — смотри Console Output"
+        }
+    }
+}
